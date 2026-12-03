@@ -86,14 +86,10 @@ Chúc mừng sinh nhật em yêu! ♥`,
     floatingWishCount: 38
   },
 
-  // --- NHẠC NỀN ---
+  // --- NHẠC NỀN (1 bản duy nhất) ---
   music: {
+    label: "Chờ Chút x Nơi Này Có Anh",
     defaultTrack: "./assets/music/cho-chut-mashup.mp3",
-    volume: 0.65,
-    tracks: [
-      { label: "Chờ Chút x Nơi Này Có Anh (Mashup)", src: "./assets/music/cho-chut-mashup.mp3" },
-      { label: "Nhạc mặc định cũ (Lãng mạn 1)", src: "./assets/music/bgm.mp3" },
-      { label: "Nhạc thay thế (Lãng mạn 2)", src: "./assets/music/alt.mp3" }
-    ]
+    volume: 0.72
   }
 };

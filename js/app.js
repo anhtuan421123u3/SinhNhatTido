@@ -13,6 +13,8 @@ import { HeartMosaicController, PolaroidCarousel } from "./heart-grid.js";
 import { GalaxyHeartScene } from "./galaxy3d.js";
 
 const STORAGE_KEY = "love_matrix_birthday_cfg_v1";
+const FIXED_TRACK_SRC = "./assets/music/cho-chut-mashup.mp3";
+const FIXED_TRACK_LABEL = "Chờ Chút x Nơi Này Có Anh";
 
 function cloneDeep(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -20,19 +22,26 @@ function cloneDeep(obj) {
 
 function loadConfig() {
   const base = cloneDeep(window.GIFT_CONFIG || {});
+  const fixedMusic = {
+    label: base.music?.label || FIXED_TRACK_LABEL,
+    defaultTrack: base.music?.defaultTrack || FIXED_TRACK_SRC,
+    volume: base.music?.volume ?? 0.72
+  };
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return base;
+    if (!saved) return { ...base, music: fixedMusic };
     const parsed = JSON.parse(saved);
     return {
       ...base,
       ...parsed,
-      card: { ...base.card, ...(parsed.card || {}) },
+      card: { ...base.card, ...(parsed.card || {}), leftPhotos: base.card?.leftPhotos },
       galaxy: { ...base.galaxy, ...(parsed.galaxy || {}) },
-      music: { ...base.music, ...(parsed.music || {}) }
+      // Luôn lấy danh sách ảnh & nhạc mới nhất từ config.js (tránh bản lưu localStorage cũ trỏ vào file đã xóa)
+      photos: base.photos,
+      music: fixedMusic
     };
   } catch {
-    return base;
+    return { ...base, music: fixedMusic };
   }
 }
 
@@ -51,6 +60,7 @@ const stepBtns = Array.from(document.querySelectorAll(".hud-step"));
 const btnMusic = document.getElementById("btn-music");
 const btnReplay = document.getElementById("btn-replay");
 const btnSettings = document.getElementById("btn-settings");
+const startGate = document.getElementById("start-gate");
 const audioPill = document.getElementById("audio-pill");
 const audioEl = document.getElementById("bgm-audio");
 const galaxyHint = document.getElementById("galaxy-hint");
@@ -87,19 +97,38 @@ function syncMusicUI() {
   if (playing) audioPill.classList.add("hidden");
 }
 
-function tryPlayAudio({ showHintIfBlocked = false } = {}) {
-  if (!audioEl.src) return;
-  audioEl.volume = currentConfig.music?.volume ?? 0.65;
-  audioEl.play()
-    .then(() => {
-      syncMusicUI();
-    })
-    .catch(() => {
-      if (showHintIfBlocked) {
-        audioPill.classList.remove("hidden");
-      }
-      syncMusicUI();
-    });
+function tryPlayAudio({ showHintIfBlocked = false, restart = false } = {}) {
+  const trackSrc = currentConfig.music?.defaultTrack || FIXED_TRACK_SRC;
+  const resolved = new URL(trackSrc, window.location.href).href;
+  if (audioEl.src !== resolved) {
+    audioEl.src = trackSrc;
+  }
+  audioEl.volume = currentConfig.music?.volume ?? 0.72;
+  audioEl.muted = false;
+  if (restart) {
+    try {
+      audioEl.currentTime = 0;
+    } catch {
+      // ignore if metadata not loaded yet
+    }
+  }
+  const p = audioEl.play();
+  if (p && typeof p.then === "function") {
+    return p
+      .then(() => {
+        syncMusicUI();
+        return true;
+      })
+      .catch(() => {
+        if (showHintIfBlocked) {
+          audioPill.classList.remove("hidden");
+        }
+        syncMusicUI();
+        return false;
+      });
+  }
+  syncMusicUI();
+  return Promise.resolve(!audioEl.paused);
 }
 
 function toggleAudio() {
@@ -115,7 +144,7 @@ function toggleAudio() {
 let audioUnlocked = false;
 function unlockAudioOnce(e) {
   if (audioUnlocked) return;
-  if (e.target.closest("#btn-music")) return;
+  if (e.target.closest("#btn-music") || e.target.closest("#start-gate")) return;
   audioUnlocked = true;
   if (audioEl.paused) {
     tryPlayAudio({ showHintIfBlocked: false });
@@ -150,12 +179,12 @@ function applyConfig(cfg, { preserveAudio = true } = {}) {
   carousel.setPhotos(cfg.photos || []);
   galaxyScene.rebuildDynamicContent(cfg);
 
-  const trackSrc = cfg.music?.defaultTrack || "./assets/music/bgm.mp3";
+  const trackSrc = cfg.music?.defaultTrack || FIXED_TRACK_SRC;
   const resolved = new URL(trackSrc, window.location.href).href;
-  if (!preserveAudio || audioEl.src !== resolved) {
+  audioEl.volume = cfg.music?.volume ?? 0.72;
+  if (!preserveAudio && audioEl.src !== resolved) {
     const wasPlaying = !audioEl.paused;
     audioEl.src = trackSrc;
-    audioEl.volume = cfg.music?.volume ?? 0.65;
     if (wasPlaying) tryPlayAudio();
   }
 }
@@ -228,6 +257,9 @@ stepBtns.forEach((btn) => {
 });
 
 btnReplay.addEventListener("click", () => {
+  hideStartGateImmediate();
+  audioUnlocked = true;
+  tryPlayAudio({ restart: true });
   goToScene("matrix", { forceRestart: true });
 });
 
@@ -241,7 +273,7 @@ const setName = document.getElementById("set-name");
 const setSequence = document.getElementById("set-sequence");
 const setMatrixText = document.getElementById("set-matrix-text");
 const setParticleColor = document.getElementById("set-particle-color");
-const setMusic = document.getElementById("set-music");
+const setMusicLabel = document.getElementById("set-music-label");
 const setLetterTitle = document.getElementById("set-letter-title");
 const setLetterBody = document.getElementById("set-letter-body");
 const setWishes = document.getElementById("set-wishes");
@@ -258,15 +290,9 @@ function populateSettingsForm() {
   setMatrixText.value = (currentConfig.matrixText || "").trim();
   setParticleColor.value = currentConfig.particleColor || "#ff2e88";
 
-  setMusic.innerHTML = "";
-  const tracks = currentConfig.music?.tracks || [];
-  tracks.forEach((t) => {
-    const opt = document.createElement("option");
-    opt.value = t.src;
-    opt.textContent = t.label;
-    if (t.src === currentConfig.music?.defaultTrack) opt.selected = true;
-    setMusic.appendChild(opt);
-  });
+  if (setMusicLabel) {
+    setMusicLabel.textContent = `♪ ${currentConfig.music?.label || FIXED_TRACK_LABEL}`;
+  }
 
   setLetterTitle.value = currentConfig.card?.letterTitle || "";
   setLetterBody.value = currentConfig.card?.letterBody || "";
@@ -301,7 +327,11 @@ function readSettingsForm() {
   next.matrixText = (setMatrixText.value.trim() || "HAPPY BIRTHDAY") + " ";
   next.particleColor = setParticleColor.value || "#ff2e88";
   next.particleGlow = next.particleColor;
-  next.music.defaultTrack = setMusic.value || next.music.defaultTrack;
+  next.music = {
+    label: currentConfig.music?.label || FIXED_TRACK_LABEL,
+    defaultTrack: FIXED_TRACK_SRC,
+    volume: currentConfig.music?.volume ?? 0.72
+  };
   next.card.letterTitle = setLetterTitle.value.trim() || "Happy Birthday!";
   next.card.letterBody = setLetterBody.value;
 
@@ -336,8 +366,12 @@ btnSaveSettings.addEventListener("click", () => {
   } catch {
     // ignore quota error
   }
-  applyConfig(updated, { preserveAudio: false });
+  applyConfig(updated, { preserveAudio: true });
   closeSettings();
+  hasBootStarted = true;
+  hideStartGateImmediate();
+  audioUnlocked = true;
+  tryPlayAudio({ restart: true });
   goToScene("matrix", { forceRestart: true });
 });
 
@@ -361,12 +395,86 @@ btnExportConfig.addEventListener("click", () => {
 });
 
 /* ==========================================================================
-   BOOT
+   BOOT — Tự phát nhạc ngay từ giây đếm ngược 3 → 2 → 1
+   Nếu trình duyệt (iOS Safari / Chrome lần đầu) chặn autoplay có tiếng,
+   giữ nền mưa Matrix + nút trái tim 1 chạm để nhạc và "3 → 2 → 1" chạy cùng lúc.
    ========================================================================== */
-applyConfig(currentConfig, { preserveAudio: false });
-tryPlayAudio({ showHintIfBlocked: true });
+let hasBootStarted = false;
 
-// Cho phép mở thẳng cảnh qua URL hash (#card, #heart, #galaxy)
+function hideStartGateImmediate() {
+  if (!startGate) return;
+  startGate.classList.add("hidden");
+  startGate.classList.remove("is-leaving");
+}
+
+function launchExperience(sceneName, { fromGesture = false } = {}) {
+  if (hasBootStarted) return;
+  hasBootStarted = true;
+  if (fromGesture) {
+    audioUnlocked = true;
+    tryPlayAudio({ restart: sceneName === "matrix" });
+  }
+  if (startGate && !startGate.classList.contains("hidden")) {
+    startGate.classList.add("is-leaving");
+    setTimeout(() => hideStartGateImmediate(), 360);
+  }
+  goToScene(sceneName, { forceRestart: true });
+}
+
+applyConfig(currentConfig, { preserveAudio: false });
+
 const hashScene = window.location.hash.replace("#", "").toLowerCase();
 const initialScene = sceneEls[hashScene] ? hashScene : "matrix";
-goToScene(initialScene, { forceRestart: true });
+
+// Cho nền mưa Matrix chạy ngay lập tức
+matrixRain.start();
+
+// Thử tự phát nhạc ngay khi vào trang
+const playPromise = tryPlayAudio({
+  showHintIfBlocked: initialScene !== "matrix",
+  restart: false
+});
+
+// Nếu user bấm nút chuyển cảnh trên HUD trong lúc đang hiện start-gate
+stepBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (!hasBootStarted) {
+      hasBootStarted = true;
+      audioUnlocked = true;
+      hideStartGateImmediate();
+      if (audioEl.paused) tryPlayAudio();
+    }
+  }, true);
+});
+
+const handleGateActivate = (e) => {
+  e.preventDefault();
+  launchExperience(initialScene, { fromGesture: true });
+};
+startGate.addEventListener("click", handleGateActivate);
+startGate.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") handleGateActivate(e);
+});
+
+// Dự phòng nếu mạng quá chậm chưa resolve audio sau 1.6s: vẫn cho chạy cảnh chính
+const slowBootTimer = setTimeout(() => {
+  if (!hasBootStarted && startGate.classList.contains("hidden")) {
+    launchExperience(initialScene, { fromGesture: false });
+  }
+}, 1600);
+
+playPromise.then((started) => {
+  clearTimeout(slowBootTimer);
+  if (hasBootStarted) return;
+
+  if (started) {
+    // Trình duyệt cho phép autoplay -> chạy thẳng 3 → 2 → 1 có nhạc ngay, không cần bấm!
+    audioUnlocked = true;
+    launchExperience(initialScene, { fromGesture: false });
+  } else if (initialScene === "matrix") {
+    // Trình duyệt chặn autoplay có tiếng -> giữ màn chờ 1 chạm để nhạc vang đúng lúc "3 → 2 → 1"
+    startGate.classList.remove("hidden");
+  } else {
+    launchExperience(initialScene, { fromGesture: false });
+  }
+});

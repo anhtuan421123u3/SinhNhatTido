@@ -28,7 +28,7 @@ Vì Cảnh 4 dùng ES Module (`Three.js`), hãy mở qua một HTTP server thay 
 ## Cách tùy chỉnh tên, lời chúc, ảnh & nhạc
 
 1. **Đổi ảnh của bạn:** thay các file ảnh trong `assets/photos/` (`1.jpg` → `8.jpg`). *(8 ảnh sẵn có là ảnh demo từ repo `ThuongNT-ktpm/universe-and-you`.)*
-2. **Đổi nhạc nền:** thay file `assets/music/bgm.mp3` (hoặc chọn `alt.mp3` trong bảng `⚙` / `config.js`).
+2. **Đổi nhạc nền:** thay file `assets/music/cho-chut-mashup.mp3` *(hiện dùng 1 bản duy nhất: Chờ Chút x Nơi Này Có Anh)*.
 3. **Đổi tên, chuỗi chữ, thư tay, lời chúc 3D:**
    - **Cách 1:** mở trực tiếp file `config.js` và sửa các mục trong `window.GIFT_CONFIG`.
    - **Cách 2:** nhấn nút **`⚙`** góc trên phải trên web để chỉnh trực tiếp, xem thử ngay, rồi bấm **Tải config.js** ghi đè lại file gốc.

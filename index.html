@@ -241,7 +241,16 @@
       aria-label="Mở bảng tùy chỉnh">⚙</button>
   </nav>
 
-  <!-- Gợi ý bật nhạc tinh tế nếu trình duyệt chặn autoplay -->
+  <!-- Màn chờ 1 chạm (CHỈ hiện nếu trình duyệt chặn autoplay âm thanh, giúp nhạc luôn vang đúng lúc đếm ngược 3 → 2 → 1) -->
+  <div class="start-gate hidden" id="start-gate" role="button" tabindex="0" aria-label="Chạm để mở quà và bật nhạc">
+    <div class="start-gate__inner">
+      <div class="start-gate__heart" aria-hidden="true">♥</div>
+      <div class="start-gate__title">Chạm để mở bất ngờ</div>
+      <div class="start-gate__sub">♪ Chờ Chút x Nơi Này Có Anh</div>
+    </div>
+  </div>
+
+  <!-- Gợi ý bật nhạc tinh tế khi nhảy thẳng sang cảnh #card/#heart/#galaxy mà bị chặn autoplay -->
   <button type="button" class="audio-pill hidden" id="audio-pill">
     <span>♪</span> Chạm để bật nhạc
   </button>
@@ -276,8 +285,8 @@
           </div>
         </div>
         <div class="field">
-          <label for="set-music">Nhạc nền</label>
-          <select id="set-music"></select>
+          <label>Nhạc nền</label>
+          <div class="music-fixed-tag" id="set-music-label">♪ Chờ Chút x Nơi Này Có Anh</div>
         </div>
         <div class="field">
           <label for="set-letter-title">Tiêu đề thư trong thiệp</label>
@@ -304,8 +313,8 @@
     </div>
   </aside>
 
-  <!-- Nhạc nền -->
-  <audio id="bgm-audio" loop preload="auto"></audio>
+  <!-- Nhạc nền duy nhất (auto phát khi trình duyệt cho phép) -->
+  <audio id="bgm-audio" src="./assets/music/cho-chut-mashup.mp3" autoplay playsinline webkit-playsinline loop preload="auto"></audio>
 
   <!-- Config & App Scripts -->
   <script src="./config.js"></script>
