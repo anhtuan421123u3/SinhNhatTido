@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Chúc Mừng Sinh Nhật ♥</title>
+  <meta name="description"
+    content="Món quà sinh nhật bất ngờ với hiệu ứng Matrix, thiệp 3D, mảnh ghép trái tim và vũ trụ 3D." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+
+  <!-- Google Fonts (hỗ trợ đầy đủ dấu tiếng Việt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/main.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body data-scene="matrix">
+  <!-- Nền Matrix Rain (chạy xuyên suốt Cảnh 1, 2, 3) -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+  <!-- CẢNH 1: Chữ hạt Dot-Matrix đếm ngược 3 -> 2 -> 1 -> Lời chúc -->
+  <section id="scene-matrix" class="scene scene--active" aria-label="Đếm ngược sinh nhật">
+    <canvas id="particle-canvas"></canvas>
+  </section>
+
+  <!-- CẢNH 2: Thiệp gập 3D (Bìa đóng -> Lật mở 2 trang) -->
+  <section id="scene-card" class="scene" aria-label="Thiệp chúc mừng sinh nhật">
+    <div class="card-backdrop" id="card-backdrop"></div>
+    <div class="card-stage">
+      <div class="greeting-card" id="greeting-card" role="button" tabindex="0" aria-label="Chạm để mở thiệp">
+        <!-- Trang phải (nằm dưới bìa) -->
+        <div class="card-page card-page--right">
+          <div class="paper-decor paper-decor--tr" aria-hidden="true">♥</div>
+          <div class="paper-decor paper-decor--bl" aria-hidden="true">✿</div>
+          <div class="letter-scroll" id="letter-scroll">
+            <h2 class="letter-title" id="letter-title">Happy Birthday, em bé của anh</h2>
+            <div class="letter-body" id="letter-body"></div>
+            <p class="letter-sign" id="letter-sign"></p>
+          </div>
+          <div class="letter-fade" id="letter-fade" aria-hidden="true"></div>
+          <div class="scroll-cue" id="scroll-cue" aria-hidden="true">↓ Cuộn để đọc tiếp</div>
+        </div>
+
+        <!-- Lá bìa gập 3D (mặt trước: bìa đóng, mặt sau: trang trái khi mở) -->
+        <div class="card-leaf" id="card-leaf">
+          <!-- Mặt trước: Bìa thiệp -->
+          <div class="card-face card-face--front">
+            <svg class="cover-art" viewBox="0 0 360 480" fill="none" xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true">
+              <!-- Trái tim màu nước nhẹ nhàng -->
+              <g opacity="0.22">
+                <path d="M90 120C90 100 62 92 52 110C42 92 14 100 14 120C14 148 52 170 52 170C52 170 90 148 90 120Z"
+                  fill="#f78fb3" />
+                <path
+                  d="M335 320C335 304 313 298 305 312C297 298 275 304 275 320C275 342 305 360 305 360C305 360 335 342 335 320Z"
+                  fill="#f8a5c2" />
+              </g>
+              <!-- Cánh tim nhỏ phía trên -->
+              <path d="M126 52C126 42 112 38 107 47C102 38 88 42 88 52C88 66 107 78 107 78C107 78 126 66 126 52Z"
+                fill="#e66767" opacity="0.72" transform="rotate(-14 107 58)" />
+              <path d="M242 54C242 46 231 43 227 50C223 43 212 46 212 54C212 65 227 74 227 74C227 74 242 65 242 54Z"
+                fill="#e84393" opacity="0.5" transform="rotate(18 227 58)" />
+              <path d="M272 72C272 65 262 63 259 69C256 63 246 65 246 72C246 81 259 88 259 88C259 88 272 81 272 72Z"
+                fill="#d63031" opacity="0.65" transform="rotate(24 259 75)" />
+              <path d="M62 195C62 189 53 187 50 192C47 187 38 189 38 195C38 204 50 211 50 211C50 211 62 204 62 195Z"
+                fill="#f19066" opacity="0.55" transform="rotate(-18 50 198)" />
+
+              <!-- Đường nét đứt uốn lượn & mũi tên -->
+              <path d="M18 145C68 120 120 140 165 108C208 78 275 86 342 130" stroke="#d49aa8" stroke-width="1.4"
+                stroke-dasharray="4 5" stroke-linecap="round" />
+              <path d="M26 355C88 330 148 395 228 360C278 338 308 305 338 282" stroke="#d49aa8" stroke-width="1.4"
+                stroke-dasharray="4 5" stroke-linecap="round" />
+
+              <!-- Mũi tên tình yêu xuyên chéo -->
+              <g opacity="0.72" transform="translate(248 275) rotate(-32)">
+                <line x1="-26" y1="0" x2="26" y2="0" stroke="#c45c6c" stroke-width="1.8" stroke-linecap="round" />
+                <polygon points="28,0 19,-5 19,5" fill="#c45c6c" />
+                <path d="M-26,0 L-33,-5 M-26,0 L-33,5 M-20,0 L-27,-5 M-20,0 L-27,5" stroke="#c45c6c" stroke-width="1.4"
+                  stroke-linecap="round" />
+              </g>
+
+              <!-- Trái tim lớn trung tâm kiểu khâu viền pastel -->
+              <g filter="url(#softHeartShadow)">
+                <path
+                  d="M168 214C168 179 124 166 108 194C92 166 48 179 48 214C48 258 108 292 108 292C108 292 168 258 168 214Z"
+                  fill="url(#centerHeartGrad)" transform="translate(8 0) rotate(-6 108 232)" />
+                <path
+                  d="M160 216C160 186 123 175 108 199C93 175 56 186 56 216C56 253 108 283 108 283C108 283 160 253 160 216Z"
+                  stroke="#fff5f7" stroke-width="1.8" stroke-dasharray="4 4" fill="none"
+                  transform="translate(8 0) rotate(-6 108 232)" />
+              </g>
+
+              <!-- Dây tim nhỏ phía dưới -->
+              <path d="M72 342C72 329 53 324 46 335C39 324 20 329 20 342C20 361 46 376 46 376C46 376 72 361 72 342Z"
+                fill="#d94f63" opacity="0.82" transform="rotate(-10 46 350)" />
+              <path
+                d="M294 402C294 388 273 383 265 395C257 383 236 388 236 402C236 423 265 440 265 440C265 440 294 423 294 402Z"
+                fill="#e67e8d" opacity="0.72" transform="rotate(14 265 410)" />
+              <path
+                d="M148 424C148 416 137 413 133 420C129 413 118 416 118 424C118 436 133 445 133 445C133 445 148 436 148 424Z"
+                fill="#f3a6b8" opacity="0.8" />
+              <path
+                d="M312 184C312 174 297 170 291 179C285 170 270 174 270 184C270 199 291 212 291 212C291 212 312 199 312 184Z"
+                fill="#eb7d92" opacity="0.55" transform="rotate(12 291 190)" />
+
+              <!-- Chấm nhỏ & sao lấp lánh -->
+              <circle cx="176" cy="86" r="2.6" fill="#e66767" opacity="0.55" />
+              <circle cx="305" cy="142" r="2.2" fill="#e84393" opacity="0.45" />
+              <circle cx="88" cy="396" r="2.5" fill="#d63031" opacity="0.45" />
+              <circle cx="195" cy="404" r="2.2" fill="#e66767" opacity="0.5" />
+              <circle cx="298" cy="246" r="2.4" fill="#d94f63" opacity="0.4" />
+
+              <defs>
+                <linearGradient id="centerHeartGrad" x1="56" y1="180" x2="164" y2="288" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f5a3b0" />
+                  <stop offset="55%" stop-color="#e37988" />
+                  <stop offset="100%" stop-color="#cf5e6f" />
+                </linearGradient>
+                <filter id="softHeartShadow" x="30" y="160" width="170" height="160" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#c45c6c" flood-opacity="0.22" />
+                </filter>
+              </defs>
+            </svg>
+
+            <div class="cover-text">
+              <span class="cover-line cover-line--top" id="cover-top">you are</span>
+              <span class="cover-line cover-line--mid" id="cover-mid">my</span>
+              <span class="cover-line cover-line--bot" id="cover-bot">love</span>
+            </div>
+            <div class="cover-badge" id="cover-badge">Special Birthday Card</div>
+          </div>
+
+          <!-- Mặt sau bìa: Trang trái khi mở ra -->
+          <div class="card-face card-face--back card-page card-page--left">
+            <div class="left-heading" id="card-left-heading">For You</div>
+            <div class="card-doodle card-doodle--top" aria-hidden="true">♥</div>
+            <div class="card-doodle card-doodle--bot" aria-hidden="true">♡</div>
+
+            <div class="mini-polaroid mini-polaroid--1" id="card-photo-1" title="Nhấn để phóng to">
+              <span class="washi-tape washi-tape--1" aria-hidden="true"></span>
+              <img src="./assets/photos/1.jpg" alt="Kỷ niệm 1" loading="eager" />
+            </div>
+
+            <div class="mini-polaroid mini-polaroid--2" id="card-photo-2" title="Nhấn để phóng to">
+              <span class="washi-tape washi-tape--2" aria-hidden="true"></span>
+              <img src="./assets/photos/2.jpg" alt="Kỷ niệm 2" loading="eager" />
+            </div>
+
+            <div class="left-footer-note">Made with love ♥</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gợi ý & nút tiếp tục dưới thiệp -->
+      <div class="card-actions">
+        <span class="card-hint" id="card-hint">Chạm để mở thiệp ♥</span>
+        <button type="button" class="pill-next-btn hidden" id="btn-card-next"
+          aria-label="Tiếp tục sang mảnh ghép trái tim">
+          <span>Xem mảnh ghép trái tim</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CẢNH 3: Lưới ghép ảnh hình trái tim 9x8 -->
+  <section id="scene-heart" class="scene" aria-label="Mảnh ghép trái tim">
+    <div class="heart-stage">
+      <div class="heart-mosaic" id="heart-mosaic" role="list" aria-label="Album ảnh hình trái tim"></div>
+      <div class="heart-footer">
+        <span class="heart-tip">Chạm vào ảnh để xem rõ hơn</span>
+        <button type="button" class="arrow-pill-btn" id="btn-to-galaxy" title="Khám phá vũ trụ trái tim 3D"
+          aria-label="Sang vũ trụ trái tim 3D">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CẢNH 4: Vũ trụ trái tim hạt 3D + chữ chúc & ảnh bay (Three.js) -->
+  <section id="scene-galaxy" class="scene" aria-label="Vũ trụ trái tim 3D">
+    <div id="galaxy-mount"></div>
+    <div class="galaxy-hint" id="galaxy-hint">Kéo để xoay 360° • Cuộn phóng to • Chạm ảnh xem kỷ niệm</div>
+    <div class="galaxy-fallback hidden" id="galaxy-fallback">
+      <p>Không thể tải không gian 3D (cần mở qua HTTP server / Live Server và có mạng để tải Three.js).</p>
+    </div>
+  </section>
+
+  <!-- MODAL: Coverflow Polaroid Carousel (dùng chung cho Cảnh 2, 3 và 4) -->
+  <div class="carousel-modal" id="carousel-modal" aria-hidden="true" role="dialog" aria-label="Trình xem ảnh kỷ niệm">
+    <div class="carousel-backdrop" id="carousel-backdrop"></div>
+    <button type="button" class="carousel-close" id="carousel-close" aria-label="Đóng">×</button>
+    <button type="button" class="carousel-nav carousel-nav--prev" id="carousel-prev" aria-label="Ảnh trước">‹</button>
+    <div class="carousel-viewport" id="carousel-viewport">
+      <div class="carousel-track" id="carousel-track"></div>
+    </div>
+    <button type="button" class="carousel-nav carousel-nav--next" id="carousel-next" aria-label="Ảnh sau">›</button>
+    <div class="carousel-counter" id="carousel-counter">1 / 8</div>
+  </div>
+
+  <!-- HUD điều khiển tối giản góc trên phải (tự mờ khi không tương tác) -->
+  <nav class="hud-bar" id="hud-bar" aria-label="Điều khiển nhanh">
+    <div class="hud-steps" role="tablist" aria-label="Chọn cảnh">
+      <button type="button" class="hud-step active" data-goto="matrix" title="Cảnh 1: Đếm ngược Matrix">1</button>
+      <button type="button" class="hud-step" data-goto="card" title="Cảnh 2: Thiệp sinh nhật">2</button>
+      <button type="button" class="hud-step" data-goto="heart" title="Cảnh 3: Trái tim ảnh">3</button>
+      <button type="button" class="hud-step" data-goto="galaxy" title="Cảnh 4: Vũ trụ 3D">4</button>
+    </div>
+    <button type="button" class="hud-btn" id="btn-music" title="Bật / Tắt nhạc nền" aria-label="Bật hoặc tắt nhạc">
+      <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-replay" title="Phát lại từ đầu"
+      aria-label="Phát lại từ đầu">↺</button>
+    <a class="hud-btn hud-btn--link" href="./qr.html" title="Tạo thiệp QR trái tim"
+      aria-label="Tạo mã QR trái tim">QR</a>
+    <button type="button" class="hud-btn" id="btn-settings" title="Tùy chỉnh nội dung"
+      aria-label="Mở bảng tùy chỉnh">⚙</button>
+  </nav>
+
+  <!-- Gợi ý bật nhạc tinh tế nếu trình duyệt chặn autoplay -->
+  <button type="button" class="audio-pill hidden" id="audio-pill">
+    <span>♪</span> Chạm để bật nhạc
+  </button>
+
+  <!-- Bảng tùy chỉnh nhanh (lưu localStorage, hỗ trợ xuất config.js) -->
+  <aside class="settings-modal" id="settings-modal" aria-hidden="true" role="dialog"
+    aria-label="Tùy chỉnh trang quà tặng">
+    <div class="settings-backdrop" id="settings-backdrop"></div>
+    <div class="settings-panel">
+      <header class="settings-header">
+        <h3>Tùy chỉnh quà tặng</h3>
+        <button type="button" class="settings-close" id="settings-close" aria-label="Đóng">×</button>
+      </header>
+      <div class="settings-body">
+        <div class="field">
+          <label for="set-name">Tên người nhận</label>
+          <input type="text" id="set-name" placeholder="VD: HÀ LINH" />
+        </div>
+        <div class="field">
+          <label for="set-sequence">Chuỗi chữ đếm ngược (mỗi cảnh cách bằng dấu <code>|</code>, xuống dòng bằng
+            <code>\n</code>)</label>
+          <input type="text" id="set-sequence" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="set-matrix-text">Chữ mưa Matrix</label>
+            <input type="text" id="set-matrix-text" />
+          </div>
+          <div class="field">
+            <label for="set-particle-color">Màu chữ hạt</label>
+            <input type="color" id="set-particle-color" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="set-music">Nhạc nền</label>
+          <select id="set-music"></select>
+        </div>
+        <div class="field">
+          <label for="set-letter-title">Tiêu đề thư trong thiệp</label>
+          <input type="text" id="set-letter-title" />
+        </div>
+        <div class="field">
+          <label for="set-letter-body">Nội dung thư (hỗ trợ xuống dòng)</label>
+          <textarea id="set-letter-body" rows="6"></textarea>
+        </div>
+        <div class="field">
+          <label for="set-wishes">Các câu chúc bay ở vũ trụ 3D (mỗi dòng 1 câu)</label>
+          <textarea id="set-wishes" rows="5"></textarea>
+        </div>
+        <p class="settings-note">
+          💡 Muốn đổi ảnh vĩnh viễn khi đẩy lên GitHub Pages, chỉ cần thay file trong <code>assets/photos/</code> (1.jpg
+          → 8.jpg) hoặc bấm <strong>Tải config.js</strong> rồi ghi đè file gốc.
+        </p>
+      </div>
+      <footer class="settings-footer">
+        <button type="button" class="btn-ghost" id="btn-reset-settings">Mặc định</button>
+        <button type="button" class="btn-ghost" id="btn-export-config">Tải config.js</button>
+        <button type="button" class="btn-primary" id="btn-save-settings">Áp dụng &amp; Xem lại</button>
+      </footer>
+    </div>
+  </aside>
+
+  <!-- Nhạc nền -->
+  <audio id="bgm-audio" loop preload="auto"></audio>
+
+  <!-- Config & App Scripts -->
+  <script src="./config.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+
+</html>

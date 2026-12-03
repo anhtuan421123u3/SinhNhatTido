@@ -1,0 +1,1272 @@
+/* ==========================================================================
+   LOVE MATRIX BIRTHDAY — MAIN STYLESHEET
+   Phong cách tối giản lãng mạn trên nền đen sâu (#000), tone hồng rose/blush
+   ========================================================================== */
+
+:root {
+  --bg: #000000;
+  --pink: #ff2e88;
+  --pink-soft: #ff7eb3;
+  --pink-pale: #ffd1e3;
+  --paper: #fcf8f3;
+  --paper-edge: #efe6db;
+  --ink: #3a2b2f;
+  --ink-soft: #6e5860;
+  --glass: rgba(20, 14, 20, 0.56);
+  --glass-border: rgba(255, 190, 215, 0.28);
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-script: 'Dancing Script', cursive;
+  --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: #fff;
+  font-family: var(--font-sans);
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MATRIX RAIN BACKGROUND
+   ========================================================================== */
+#matrix-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  opacity: 0.92;
+}
+
+body[data-scene="card"] #matrix-canvas,
+body[data-scene="heart"] #matrix-canvas {
+  opacity: 0.58;
+}
+
+body[data-scene="galaxy"] #matrix-canvas {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   SCENES BASE
+   ========================================================================== */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene.scene--active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   SCENE 1: DOT-MATRIX PARTICLE CANVAS
+   ========================================================================== */
+#particle-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   SCENE 2: INTERACTIVE 3D FOLDING BIRTHDAY CARD
+   ========================================================================== */
+.card-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 65, 130, 0.08), rgba(0, 0, 0, 0.45));
+  cursor: pointer;
+}
+
+.card-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  perspective: 2000px;
+  padding: 16px;
+}
+
+.greeting-card {
+  --card-w: min(350px, 43vw);
+  --card-h: min(468px, 70vh);
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-style: preserve-3d;
+  transform: translateX(0) scale(0.92) translateY(20px);
+  transition: transform 0.95s cubic-bezier(0.34, 1.15, 0.64, 1),
+              filter 0.5s ease;
+  cursor: pointer;
+  outline: none;
+}
+
+#scene-card.scene--active .greeting-card {
+  transform: translateX(0) scale(1) translateY(0);
+}
+
+/* Khi lật mở, dịch khung sang phải nửa chiều rộng để 2 trang nằm chính giữa màn hình */
+#scene-card.scene--active .greeting-card.is-open {
+  transform: translateX(50%) scale(1) translateY(0);
+  cursor: default;
+}
+
+/* Hiệu ứng đóng thiệp bay ra khi chuyển cảnh */
+#scene-card .greeting-card.is-exiting {
+  transform: translateX(0) scale(0.82) translateY(-18px) !important;
+  opacity: 0;
+  transition: transform 0.55s ease, opacity 0.55s ease;
+}
+
+.card-page,
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 12px 12px 6px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 224, 232, 0.3), transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(255, 210, 220, 0.25), transparent 55%),
+    linear-gradient(160deg, #fffdf9 0%, var(--paper) 60%, #f5ece2 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  overflow: hidden;
+}
+
+/* Trang phải: thư viết tay cuộn được */
+.card-page--right {
+  z-index: 1;
+  padding: clamp(20px, 3.2vmin, 34px) clamp(18px, 3vmin, 30px) 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bóng gáy sách bên trái của trang phải */
+.card-page--right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  background: linear-gradient(90deg, rgba(80, 50, 58, 0.14), rgba(80, 50, 58, 0.03) 55%, transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Viền độ dày giấy bên phải */
+.card-page--right::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 0;
+  width: 5px;
+  background: repeating-linear-gradient(90deg, #ede2d6 0, #ede2d6 1px, #fffcf8 1px, #fffcf8 2px);
+  pointer-events: none;
+}
+
+.paper-decor {
+  position: absolute;
+  color: rgba(226, 106, 134, 0.24);
+  font-size: 20px;
+  pointer-events: none;
+}
+.paper-decor--tr { top: 14px; right: 18px; transform: rotate(15deg); }
+.paper-decor--bl { bottom: 14px; left: 20px; transform: rotate(-12deg); }
+
+.letter-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 8px;
+  padding-bottom: 28px;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 106, 134, 0.45) transparent;
+}
+
+.letter-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.letter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 106, 134, 0.45);
+  border-radius: 99px;
+}
+
+.letter-title {
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: clamp(1.32rem, 2.5vmin, 1.72rem);
+  color: #b53858;
+  text-align: center;
+  margin-bottom: 14px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.letter-body {
+  font-family: var(--font-script);
+  font-weight: 600;
+  font-size: clamp(1.06rem, 2.05vmin, 1.34rem);
+  line-height: 1.62;
+  color: var(--ink);
+  white-space: pre-line;
+  text-align: left;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.62em - 1px),
+    rgba(205, 165, 175, 0.22) calc(1.62em - 1px),
+    rgba(205, 165, 175, 0.22) 1.62em
+  );
+  padding-top: 2px;
+}
+
+.letter-sign {
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 1.95vmin, 1.28rem);
+  color: #b53858;
+  text-align: right;
+  margin-top: 16px;
+}
+
+.letter-fade {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(to top, #f7efe6 20%, transparent);
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.3s ease;
+}
+
+.letter-fade.is-hidden {
+  opacity: 0;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #a66272;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.85;
+  animation: floatBob 1.9s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-cue.is-hidden {
+  opacity: 0;
+}
+
+/* Lá bìa xoay 3D */
+.card-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.34, 1.08, 0.56, 1);
+}
+
+.greeting-card.is-open .card-leaf {
+  transform: rotateY(-180deg);
+}
+
+.card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face--front {
+  transform: translateZ(0.5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px 12px 12px 6px;
+  box-shadow:
+    0 26px 65px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(255, 88, 150, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+}
+
+.greeting-card:not(.is-open):hover .card-leaf {
+  transform: rotateY(-11deg);
+}
+
+.cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cover-text {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cover-line {
+  position: absolute;
+  color: #8c3144;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.cover-line--top {
+  top: 23%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  font-family: var(--font-script);
+  font-size: clamp(2.1rem, 4.4vmin, 3rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cover-line--mid {
+  top: 44%;
+  right: 17%;
+  transform: rotate(5deg);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.5vmin, 1.75rem);
+  color: #a9445a;
+}
+
+.cover-line--bot {
+  top: 58%;
+  left: 50%;
+  transform: translateX(-28%) rotate(-4deg);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.2vmin, 2.9rem);
+  letter-spacing: 0.04em;
+  color: #9e2d44;
+}
+
+.cover-badge {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(150, 75, 92, 0.65);
+  white-space: nowrap;
+}
+
+/* Mặt sau của bìa = Trang trái khi mở ra */
+.card-face--back {
+  transform: rotateY(180deg) translateZ(0.5px);
+  border-radius: 12px 6px 6px 12px;
+  padding: 20px;
+}
+
+/* Bóng gáy sách bên phải của trang trái */
+.card-face--back::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  background: linear-gradient(270deg, rgba(80, 50, 58, 0.14), rgba(80, 50, 58, 0.03) 55%, transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.left-heading {
+  position: absolute;
+  top: 11%;
+  right: 11%;
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.8vmin, 2.8rem);
+  line-height: 0.95;
+  color: rgba(168, 86, 106, 0.85);
+  text-align: center;
+  transform: rotate(6deg);
+  max-width: 115px;
+  pointer-events: none;
+}
+
+.card-doodle {
+  position: absolute;
+  color: rgba(226, 106, 134, 0.35);
+  pointer-events: none;
+}
+.card-doodle--top { top: 8%; left: 10%; font-size: 16px; transform: rotate(-18deg); }
+.card-doodle--bot { bottom: 14%; left: 14%; font-size: 22px; transform: rotate(12deg); }
+
+.mini-polaroid {
+  position: absolute;
+  width: 52%;
+  aspect-ratio: 3 / 3.6;
+  background: #ffffff;
+  padding: 7px 7px 22px;
+  border-radius: 3px;
+  box-shadow: 0 10px 26px rgba(58, 35, 42, 0.22);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  z-index: 2;
+}
+
+.mini-polaroid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+
+.mini-polaroid--1 {
+  top: 14%;
+  left: 9%;
+  transform: rotate(-6deg);
+}
+
+.mini-polaroid--1:hover {
+  transform: rotate(-2deg) scale(1.06);
+  box-shadow: 0 16px 34px rgba(181, 56, 88, 0.28);
+  z-index: 4;
+}
+
+.mini-polaroid--2 {
+  bottom: 13%;
+  right: 12%;
+  transform: rotate(5deg);
+}
+
+.mini-polaroid--2:hover {
+  transform: rotate(1deg) scale(1.06);
+  box-shadow: 0 16px 34px rgba(181, 56, 88, 0.28);
+  z-index: 4;
+}
+
+.washi-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 15px;
+  background: rgba(255, 162, 190, 0.62);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.washi-tape--1 { transform: translateX(-50%) rotate(4deg); }
+.washi-tape--2 { transform: translateX(-50%) rotate(-5deg); background: rgba(247, 198, 178, 0.68); }
+
+.left-footer-note {
+  position: absolute;
+  bottom: 16px;
+  left: 22px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.72rem;
+  color: rgba(145, 92, 106, 0.65);
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.card-hint {
+  font-size: 0.9rem;
+  color: var(--pink-pale);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 14px rgba(255, 46, 136, 0.65);
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+
+.pill-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 170, 205, 0.55);
+  background: rgba(30, 12, 24, 0.72);
+  backdrop-filter: blur(10px);
+  color: #fff0f6;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255, 46, 136, 0.28);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pill-next-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 46, 136, 0.34);
+  box-shadow: 0 8px 30px rgba(255, 46, 136, 0.45);
+}
+
+/* Portrait mobile fallback: khi mở thiệp thì xếp 2 trang gọn gàng */
+@media (max-width: 680px) and (orientation: portrait) {
+  .greeting-card {
+    --card-w: min(310px, 84vw);
+    --card-h: min(415px, 64vh);
+  }
+
+  #scene-card.scene--active .greeting-card.is-open {
+    --card-w: min(172px, 46vw);
+    --card-h: min(350px, 58vh);
+    transform: translateX(50%) scale(1);
+  }
+
+  .card-page--right {
+    padding: 14px 12px 20px;
+  }
+
+  .letter-title {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+
+  .letter-body {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .left-heading {
+    font-size: 1.35rem;
+    top: 8%;
+    right: 8%;
+  }
+
+  .mini-polaroid {
+    width: 62%;
+    padding: 4px 4px 14px;
+  }
+}
+
+/* ==========================================================================
+   SCENE 3: PIXEL-GRID HEART PHOTO MOSAIC
+   ========================================================================== */
+.heart-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 30px);
+  padding: 20px;
+}
+
+.heart-mosaic {
+  --tile: clamp(32px, min(7.6vw, 7.6vh), 64px);
+  --gap: clamp(3px, 0.48vmin, 5px);
+  display: grid;
+  grid-template-columns: repeat(9, var(--tile));
+  grid-template-rows: repeat(8, var(--tile));
+  gap: var(--gap);
+  filter: drop-shadow(0 0 28px rgba(255, 65, 140, 0.25));
+  animation: heartBreath 4.2s ease-in-out infinite;
+}
+
+.heart-cell--empty {
+  pointer-events: none;
+}
+
+.heart-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 224, 236, 0.42);
+  background: #1b0e15;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0;
+  transform: scale(0.25);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+}
+
+.heart-tile.is-shown {
+  animation: tilePopIn 0.58s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.heart-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.heart-tile:hover,
+.heart-tile:focus-visible {
+  z-index: 10;
+  border-color: #ff9ec4;
+  box-shadow: 0 0 18px rgba(255, 65, 145, 0.78);
+  outline: none;
+}
+
+.heart-tile:hover img {
+  transform: scale(1.12);
+}
+
+.heart-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.heart-tip {
+  font-size: 0.78rem;
+  color: rgba(255, 215, 230, 0.72);
+  letter-spacing: 0.03em;
+}
+
+.arrow-pill-btn {
+  width: 68px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 175, 208, 0.72);
+  background: rgba(25, 12, 20, 0.7);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 46, 136, 0.38);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+.arrow-pill-btn:hover {
+  transform: scale(1.08);
+  background: rgba(255, 46, 136, 0.42);
+  box-shadow: 0 0 32px rgba(255, 46, 136, 0.68);
+}
+
+/* ==========================================================================
+   COVERFLOW POLAROID CAROUSEL MODAL
+   ========================================================================== */
+.carousel-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.36s ease, visibility 0.36s ease;
+}
+
+.carousel-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.carousel-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 2, 6, 0.78);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.carousel-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: min(76vh, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.carousel-track {
+  position: relative;
+  width: min(310px, 72vw);
+  height: min(448px, 68vh);
+}
+
+.polaroid-slide {
+  position: absolute;
+  inset: 0;
+  background: #fafafa;
+  border-radius: 14px;
+  padding: 12px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.48s ease,
+              filter 0.48s ease;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+
+.polaroid-slide.is-dragging {
+  transition: none;
+}
+
+.polaroid-frame {
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #ece5e8;
+}
+
+.polaroid-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.polaroid-meta {
+  padding-top: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.polaroid-caption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.18rem;
+  color: #36272c;
+}
+
+.polaroid-divider {
+  width: 56%;
+  height: 1px;
+  background: rgba(150, 120, 130, 0.28);
+}
+
+.polaroid-sub {
+  font-size: 0.74rem;
+  color: #7d676f;
+  line-height: 1.3;
+  max-width: 92%;
+}
+
+.carousel-close {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 14, 22, 0.65);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.carousel-close:hover {
+  background: rgba(255, 46, 136, 0.5);
+  transform: scale(1.06);
+}
+
+.carousel-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 12, 20, 0.55);
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.carousel-nav--prev { left: max(12px, 3vw); }
+.carousel-nav--next { right: max(12px, 3vw); }
+.carousel-nav:hover {
+  background: rgba(255, 46, 136, 0.45);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.carousel-counter {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 225, 238, 0.82);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(18, 12, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* ==========================================================================
+   SCENE 4: 3D GALAXY HEART (THREE.JS)
+   ========================================================================== */
+#scene-galaxy {
+  background: radial-gradient(ellipse at center, #11040c 0%, #030105 60%, #000000 100%);
+}
+
+#galaxy-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#galaxy-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.galaxy-hint {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(15, 8, 14, 0.55);
+  border: 1px solid rgba(255, 175, 208, 0.26);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 220, 234, 0.85);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.galaxy-hint.is-faded {
+  opacity: 0;
+}
+
+.galaxy-fallback {
+  position: relative;
+  z-index: 6;
+  max-width: 420px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: rgba(25, 12, 20, 0.88);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+  line-height: 1.5;
+  color: var(--pink-pale);
+}
+
+/* ==========================================================================
+   MINIMAL HUD BAR (TOP-RIGHT)
+   ========================================================================== */
+.hud-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  opacity: 0.42;
+  transition: opacity 0.3s ease;
+}
+
+.hud-bar:hover,
+.hud-bar:focus-within {
+  opacity: 1;
+}
+
+.hud-steps {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hud-step,
+.hud-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 232, 242, 0.82);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hud-step:hover,
+.hud-btn:hover {
+  background: rgba(255, 110, 170, 0.25);
+  color: #fff;
+}
+
+.hud-step.active {
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 46, 136, 0.65);
+}
+
+.hud-btn--link {
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+}
+
+/* Equalizer bars cho nút nhạc */
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.music-bars i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: height 0.2s ease;
+}
+.music-bars i:nth-child(2) { height: 7px; }
+.music-bars i:nth-child(3) { height: 5px; }
+
+#btn-music.is-playing {
+  color: #ff85b3;
+}
+#btn-music.is-playing .music-bars i {
+  animation: eqBounce 0.75s ease-in-out infinite alternate;
+}
+#btn-music.is-playing .music-bars i:nth-child(2) { animation-delay: 0.2s; }
+#btn-music.is-playing .music-bars i:nth-child(3) { animation-delay: 0.4s; }
+
+.audio-pill {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  color: var(--pink-pale);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  cursor: pointer;
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   SETTINGS DRAWER MODAL
+   ========================================================================== */
+.settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.settings-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.settings-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.settings-panel {
+  position: relative;
+  z-index: 2;
+  width: min(420px, 92vw);
+  height: 100%;
+  background: #140d14;
+  border-left: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: text;
+}
+
+.settings-modal.is-open .settings-panel {
+  transform: translateX(0);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffe3ee;
+}
+
+.settings-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px;
+}
+
+.field label {
+  font-size: 0.78rem;
+  color: rgba(255, 224, 236, 0.85);
+}
+
+.field code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+}
+
+.field input[type="text"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 190, 215, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  outline: none;
+  resize: vertical;
+}
+
+.field select option {
+  background: #1a101a;
+  color: #fff;
+}
+
+.field input[type="color"] {
+  width: 100%;
+  height: 38px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 190, 215, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--pink-soft);
+}
+
+.settings-note {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: rgba(255, 218, 232, 0.72);
+  background: rgba(255, 46, 136, 0.09);
+  border: 1px solid rgba(255, 120, 175, 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.btn-ghost,
+.btn-primary {
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffdce9;
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff2e88, #ff5e9e);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(255, 46, 136, 0.4);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 3px); }
+}
+
+@keyframes tilePopIn {
+  0% { opacity: 0; transform: scale(0.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes heartBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.018); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 18px rgba(255, 46, 136, 0.32); }
+  50% { box-shadow: 0 0 28px rgba(255, 46, 136, 0.62); }
+}
+
+@keyframes eqBounce {
+  from { height: 3px; }
+  to { height: 12px; }
+}

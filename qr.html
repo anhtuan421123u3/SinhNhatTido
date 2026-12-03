@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Thiệp QR Trái Tim ♥</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/qr.css" />
+</head>
+
+<body>
+  <main class="qr-shell">
+    <section class="qr-controls">
+      <div class="top-row">
+        <a href="./index.html" class="back-link">← Về trang quà tặng</a>
+      </div>
+
+      <h1>Tạo Thiệp QR Trái Tim</h1>
+      <p class="subtitle">Dán link GitHub Pages / Vercel của trang quà tặng để tạo thiệp QR giống màn đầu video.</p>
+
+      <div class="field">
+        <label for="qr-url">Đường link quà tặng (URL)</label>
+        <input id="qr-url" type="url" placeholder="https://username.github.io/love-matrix-birthday/" />
+        <small id="qr-error" class="error-text hidden">Vui lòng nhập đường link hoặc nội dung QR!</small>
+        <div id="qr-local-warn" class="warn-box hidden">
+          ⚠️ Link <code>127.0.0.1</code> / <code>localhost</code> chỉ mở được trên máy tính này — điện thoại quét sẽ <strong>không vào được web</strong>. Hãy đưa web lên <strong>GitHub Pages / Vercel / Netlify</strong> (link <code>https://...</code>) rồi dán vào đây!
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Kiểu thiệp</label>
+        <div class="mode-tabs" role="radiogroup">
+          <button type="button" class="mode-tab active" data-mode="calendar">Thiệp lịch Sinh nhật</button>
+          <button type="button" class="mode-tab" data-mode="classic">QR Trái tim (Panbap)</button>
+        </div>
+      </div>
+
+      <div id="calendar-fields">
+        <div class="field-row">
+          <div class="field">
+            <label for="qr-title">Tiêu đề trên lịch</label>
+            <input id="qr-title" type="text" value="Happy Birthday" />
+          </div>
+          <div class="field">
+            <label for="qr-name">Tên / Dòng nhỏ</label>
+            <input id="qr-name" type="text" value="For Hà Linh" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="qr-ribbon">Chữ dải ruy-băng bên dưới</label>
+          <input id="qr-ribbon" type="text" value="♥ Quét để mở bất ngờ ♥" />
+        </div>
+      </div>
+
+      <div id="classic-fields" class="hidden">
+        <label class="checkbox-row">
+          <input type="checkbox" id="qr-use-bg" />
+          <span>Dùng ảnh nền <code>loves.png</code> (từ Panbap/HeartQR)</span>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="qr-color">Màu trái tim &amp; QR</label>
+          <input id="qr-color" type="color" value="#b81234" />
+        </div>
+        <div class="field">
+          <label for="qr-bg">Màu nền</label>
+          <input id="qr-bg" type="color" value="#fff5f7" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="btn-redraw">Đổi ngẫu nhiên hạt</button>
+        <button type="button" class="btn-primary" id="btn-download">Tải ảnh PNG</button>
+      </div>
+
+      <p class="tip-box">
+        💡 Mẹo: Để điện thoại quét mượt nhất (iPhone/Zalo), hãy chọn màu QR đậm hơn màu nền và dán link web đã host
+        (tránh link <code>localhost</code> khi gửi cho người khác).
+      </p>
+    </section>
+
+    <section class="qr-preview">
+      <div class="canvas-wrap">
+        <canvas id="heart-canvas" width="900" height="900"></canvas>
+      </div>
+      <footer class="credit">Engine QR trái tim dựa trên <strong>Panbap/HeartQR</strong></footer>
+    </section>
+  </main>
+
+  <script src="./js/qrcode.js"></script>
+  <script src="./js/qr-page.js"></script>
+</body>
+
+</html>
